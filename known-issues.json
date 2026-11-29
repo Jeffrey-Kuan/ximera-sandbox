@@ -1,0 +1,16 @@
+{
+  "issues": [
+    {
+      "id": "mathml-se-attribute-crash",
+      "match": "trying to delete an attribute reference of a non attribute node",
+      "title": "Known LuaTeX crash in the math tagging (mathml-SE), not an error in your document",
+      "explanation": "This is a bug in LaTeX's math tagging (the setting math/setup=mathml-SE, which makes MathML for screen readers), not a mistake in the .tex file. It happens when a formula is built inside a box within another formula, as \\Big( ... \\Big), \\bigl/\\bigr, \\sqrt[n]{...}, \\scaleto and similar commands do. Which formula sets it off is a matter of chance: adding or splitting a display can make it appear or disappear, and the line number LaTeX reports (often an \\end{...} near the end of a page) is where LuaTeX noticed, not where the cause is.",
+      "fix": "Load unicode-math: add \\usepackage{unicode-math} to the preamble, after \\usepackage{amsmath}. The formulas are then built from a Unicode math font (Latin Modern Math, which looks nearly the same) and the faulty code is not used; the MathML improves too. If that is not possible, compare with the last compile that worked (Macros > Show changes since last good compile) and rewrite the display that changed, for example with \\left( ... \\right) instead of \\Big( ... \\Big).",
+      "links": [
+        "https://github.com/latex3/luamml/issues/31",
+        "https://github.com/latex3/tagging-project/issues/1443",
+        "https://github.com/latex3/tagging-project/issues/1696"
+      ]
+    }
+  ]
+}

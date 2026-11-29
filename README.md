@@ -21,6 +21,8 @@ your own copy of this course and publishing it as a website, step by step.
     src/intent.cfg             MathJax setup for intent: \xmunits, \xmabs
     src/custom.css             site-specific styling
     static/                    hand-written pages, copied into the site as they are
+    known-issues.json          known problems in LaTeX itself (pattern, explanation, fix), shown by the
+                               TeXShop GitHub-PDF engine and Ask Copilot when a compile fails
     latex/ximera-components.sty  loads \answer, multipleChoice, hint and the other interactive pieces
     latex/xm-a11y.4ht            web accessibility of foldable, expandable, hint, theorems, footnotes
     latex/xm-links.4ht           section numbers in \ref; a paragraph after display math
