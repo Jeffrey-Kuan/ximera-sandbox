@@ -1,0 +1,112 @@
+# TeX Live packages that GitHub installs to build this site.
+#
+# GitHub keeps a copy of this installation between runs, so it is not
+# downloaded every time. The copy is brought up to date with TeX Live once
+# a day.
+#
+# If a page uses a LaTeX package that is not here, the build installs it by
+# itself, builds again, and says so in a warning on the run. To make it
+# permanent, add its name on a line of its own below. The next run then
+# rebuilds the copy once (a few minutes), and is fast again.
+#
+# Fonts are the exception: \setmainfont{...} with a font that is not here
+# stops with "The font ... cannot be found". Add the font's package (for
+# TeX Gyre fonts, tex-gyre).
+#
+# One name per line; everything after # is a comment.
+
+# The programs: pdflatex, latex and lualatex; tex4ht and t4ht for the web
+# pages; extractbb (in dvipdfmx) for picture sizes; dvisvgm and dvipng for
+# pictures that tex4ht converts.
+latex-bin
+pdftex
+tex4ht
+dvipdfmx
+dvisvgm
+dvipng
+dvips
+# Makes bitmap fonts from Metafont sources, when a page needs one.
+metafont
+mfware
+
+# Often wanted, and not caught by the safety net (fonts), or recommended by
+# the known-problems list (unicode-math).
+tex-gyre
+unicode-math
+
+# Found by building the whole site with TeX Live's own files (2026-11-28).
+amscls
+amsfonts
+amsmath
+bigintcalc
+bitset
+bookmark
+cancel
+cm
+cm-super
+cm-unicode
+colortbl
+comment
+currfile
+ec
+enumitem
+environ
+epstopdf-pkg
+etoolbox
+fancyvrb
+filehook
+fontname
+forloop
+gettitlestring
+graphics
+graphics-cfg
+graphics-def
+grfext
+hycolor
+hyperref
+ifmtarg
+iftex
+infwarerr
+intcalc
+kpathsea
+kvdefinekeys
+kvoptions
+kvsetkeys
+l3kernel
+l3packages
+latex
+latex-lab
+latexconfig
+listings
+lm
+ltxcmds
+lua-uni-algos
+lualibs
+luamml
+luaotfload
+microtype
+mptopdf
+multido
+nameref
+ninecolors
+pdfescape
+pdfmanagement
+pdftexcmds
+pgf
+pgfplots
+refcount
+rerunfilecheck
+stringenc
+tabularray
+tagpdf
+tex-ini-files
+titlesec
+titling
+tools
+trimspaces
+unicode-data
+uniquecounter
+url
+xcolor
+xifthen
+xkeyval

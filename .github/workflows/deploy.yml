@@ -31,10 +31,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    # Full TeX Live, Debian based. Includes pdflatex, latex, tex4ht, t4ht,
-    # dvisvgm and the CTAN packages activities are likely to load.
-    container:
-      image: texlive/texlive:latest
     timeout-minutes: 60
 
     steps:
@@ -43,6 +39,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      # TeX Live with the packages listed in .github/tl_packages. GitHub
+      # keeps a copy of that installation between runs, so it is not
+      # downloaded every time; a package missing from the list is installed
+      # when needed (see .github/install-missing.sh).
+      - name: Install TeX Live (from GitHub's copy when there is one)
+        uses: zauguin/install-texlive@v4.5.1
+        with:
+          package_file: .github/tl_packages
+
+      # Ximera saves each TikZ picture as a file of its own, drawn with
+      # TikZ's PostScript driver, and dvisvgm needs Ghostscript to turn its
+      # lines into SVG. Without it the web page shows only the labels.
+      - name: Install Ghostscript (for TikZ pictures)
+        run: |
+          sudo apt-get install -y -qq --no-install-recommends ghostscript >/dev/null \
+            || { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ghostscript >/dev/null; }
+          gs --version
+          dvisvgm -V1 | grep -i ghostscript || { echo "::error::dvisvgm does not find Ghostscript; TikZ pictures would lose their lines."; exit 1; }
 
       # For the record: which TeX Live this build ran with.
       - name: Show TeX Live version
@@ -109,9 +124,19 @@ jobs:
       # latex/ holds style files written for this site (xmintent.sty). The
       # build puts its own folder first on TeX's search path and keeps what
       # is already in TEXINPUTS; the colon at the end keeps the standard
-      # TeX Live folders.
+      # TeX Live folders. If a page needs a TeX Live package that is not
+      # installed, it is installed and the site built again (up to 3 times).
       - name: Build site
-        run: TEXINPUTS="$PWD/latex//:" npm run build
+        run: |
+          for attempt in 1 2 3 4; do
+            status=0
+            TEXINPUTS="$PWD/latex//:" npm run build || status=$?
+            [ "$attempt" = 4 ] && break
+            logs=$(find src -name '*.log')
+            [ -n "$logs" ] && bash .github/install-missing.sh $logs || break
+            echo "Building again with the packages just installed."
+          done
+          exit $status
 
       # Every page carries an inline rule, ".image-environment img { width:
       # unset; }", which makes the browser ignore the size given in LaTeX
@@ -194,10 +219,16 @@ jobs:
           made=0
           for f in "$work"/src/*/main.tex; do
             dir=$(dirname "$f"); name=$(basename "$dir")
-            ( cd "$dir"
-              for pass in 1 2; do
-                lualatex -interaction=nonstopmode -shell-escape -jobname=main-tagged "$meta\\RequirePackage{TailorSwiftBot_Nov_2026}\\AddToHook{class/ximera/after}{$extras}\\input{main.tex}" > main-tagged.txt 2>&1 || true
-              done )
+            # A missing TeX Live package is installed, and the activity
+            # compiled again (up to 3 times).
+            for attempt in 1 2 3 4; do
+              ( cd "$dir"
+                for pass in 1 2; do
+                  lualatex -interaction=nonstopmode -shell-escape -jobname=main-tagged "$meta\\RequirePackage{TailorSwiftBot_Nov_2026}\\AddToHook{class/ximera/after}{$extras}\\input{main.tex}" > main-tagged.txt 2>&1 || true
+                done )
+              [ "$attempt" = 4 ] && break
+              bash .github/install-missing.sh "$dir/main-tagged.log" || break
+            done
             errors=$(grep -c '^!' "$dir/main-tagged.txt" || true)
             if [ "$errors" = 0 ] && [ -s "$dir/main-tagged.pdf" ]; then
               cp "$dir/main-tagged.pdf" "dist/$name/main.pdf"
