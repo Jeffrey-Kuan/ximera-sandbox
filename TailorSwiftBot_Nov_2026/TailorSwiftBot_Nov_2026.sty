@@ -153,6 +153,14 @@
 %%   LaTeX provides itself, also work; \xmalt is the form that Ximera web
 %%   pages understand as well.
 %%
+%% Part 17: \arXmaketitle  a title block like a research article's
+%%   Use it in place of \maketitle (Ximera class).  Title centered and tagged
+%%   H1, then the author(s), the date and the abstract, as in an arXiv paper;
+%%   no "Learning outcomes" or "Author(s)" footnotes.  \author{A \and B}
+%%   and \\ for an affiliation line work; \thanks{...} gives a footnote
+%%   marked with a symbol; \date{} leaves the date out.  The abstract is
+%%   the abstract environment, written before \arXmaketitle as usual.
+%%
 %% Part 16: \xmnewsymbol[<spoken-name>]{\cmd}{<symbol>}  a symbol with a name
 %%   \xmnewsymbol[Y-conjugate-transpose]{\Yct}{Y^*}
 %%   then  \Yct  prints  Y^*  and is read "Y conjugate transpose".
@@ -169,7 +177,7 @@
 %%   property, MathCAT versions that do not know these names read them as a
 %%   function call: "composed with of f comma g", "inverse of f".
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{TailorSwiftBot_Nov_2026}[2026/11/26 v2.6 Units and math intents, theorem heads as headings, title as H1, fill-in blanks, Ximera class support, tabularray tables, language marks, alt text for pictures, named symbols]
+\ProvidesPackage{TailorSwiftBot_Nov_2026}[2026/11/28 v2.7 Units and math intents, theorem heads as headings, title as H1, fill-in blanks, Ximera class support, tabularray tables, language marks, alt text for pictures, named symbols, research-article title]
 \newif\ifTailorSwiftBot@titlemap \TailorSwiftBot@titlemaptrue
 \DeclareOption{notitlemap}{\TailorSwiftBot@titlemapfalse}
 \ProcessOptions\relax
@@ -1356,4 +1364,55 @@
 \tsb@afterclass{%
   \@ifclassloaded{ximera}{\tsb@ximera@setup}
     {\@ifclassloaded{xourse}{\tsb@ximera@setup}{}}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Part 17: \arXmaketitle, a title block like a research article's
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Ximera's \maketitle sets the title flush left, the abstract in italics,
+% and the author(s) and learning outcomes as footnotes.  This one is laid
+% out like an article: centered title, author(s), date, then the abstract
+% under a small heading, indented on both sides.  Ximera's \maketitle is
+% left as it is.
+%
+% Tagging: the title line is tagged H1 in the same way as Ximera's title
+% (Part 12 (c), \tsb@ximera@tagtitle; also off with notitlemap).  Author,
+% date and abstract are paragraphs.
+%
+% Kept from Ximera's \maketitle: the title number used by the running head
+% and the table of contents, the entry in the table of contents, and the
+% counters set back to zero.
+\newcommand\arXmaketitle{%
+  \par
+  \begingroup
+    % \thanks in \author or \title: a footnote marked with a symbol.
+    \renewcommand\thefootnote{\@fnsymbol\c@footnote}%
+    \def\thanks##1{\footnote{##1}}%
+    \parindent\z@
+    {\centering\tsb@ximera@tagtitle{1}\LARGE\bfseries\@title\par}%
+    \vskip 1.2em
+    \ifx\@author\@empty\else
+      {\centering\large\@author\par}%
+    \fi
+    \ifx\@date\@empty\else
+      \vskip .6em
+      {\centering\@date\par}%
+    \fi
+    \@ifundefined{theabstract}{\let\theabstract\@empty}{}%
+    \ifx\theabstract\@empty\else
+      \vskip 1.8em
+      {\centering\small\bfseries\abstractname\par}%
+      \vskip .4em
+      {\small\leftskip 2.5em\rightskip 2.5em\noindent\theabstract\par}%
+    \fi
+    \vskip 2em
+  \endgroup
+  \setcounter{footnote}{0}%
+  \@ifundefined{c@titlenumber}{}{%
+    \addtocounter{titlenumber}{1}%
+    \phantomsection
+    \addcontentsline{toc}{section}{\@title}%
+    \setcounter{problem}{0}\setcounter{section}{0}\setcounter{subsection}{0}}%
+  \@afterindentfalse
+  \@afterheading}
+
 \endinput
