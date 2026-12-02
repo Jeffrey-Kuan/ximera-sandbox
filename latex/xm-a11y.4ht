@@ -78,7 +78,7 @@
   \global\xm@foldable@freshtrue
 }{%
   \global\xm@foldable@freshfalse
-  \ifvmode\IgnorePar\fi\EndP\HCode{</details>}\IgnoreIndent
+  \ifvmode\IgnorePar\fi\EndP\HCode{</details>}\par\ShowPar\IgnoreIndent
 }
 %% HTML allows one summary per details.  A later \unfoldable in the same
 %% foldable becomes a plain span and folds away with the rest; the author is
@@ -161,7 +161,7 @@
    \HCode{<div class="theorem-like problem-environment #1" id="problem\arabic{identification}" titletext=" \GetTranslation{#1}">\Hnewline<h\xmheadlevel\space class="theorem-like-heading">}\xma@thmname{#1}\xma@thmnumber{#1}\HCode{</h\xmheadlevel>}%
    \stepcounter{xmHeadOffset}}
   {\addtocounter{xmHeadOffset}{-1}%
-   \ifvmode\IgnorePar\fi\EndP\HCode{</div>}\IgnoreIndent}
+   \ifvmode\IgnorePar\fi\EndP\HCode{</div>}\par\ShowPar\IgnoreIndent}
   {}{}%
 }
 \@for\xma@env:=theorem,algorithm,axiom,claim,conclusion,condition,conjecture,%
@@ -197,7 +197,7 @@ template,warning\do{%
    \fi
    \addtocounter{problem@Depth}{-2}%
    \ifvmode\IgnorePar\fi\EndP
-   \HCode{</div>}\IgnoreIndent}
+   \HCode{</div>}\par\ShowPar\IgnoreIndent}
   {}{}%
 }
 \ConfigureQuestionEnv{problem}{Problem}
