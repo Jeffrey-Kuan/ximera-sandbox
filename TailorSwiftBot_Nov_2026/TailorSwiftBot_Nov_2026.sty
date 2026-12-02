@@ -153,6 +153,15 @@
 %%   LaTeX provides itself, also work; \xmalt is the form that Ximera web
 %%   pages understand as well.
 %%
+%% Part 18: figures and tables in reading order (no command; automatic)
+%%   LaTeX's tagging collects every float (figure, table) into a separate
+%%   group that is placed at the end of the document, so a screen reader
+%%   reaches the figures only after the last section.  This package switches
+%%   that off (\tagpdfsetup{float/here}): each float's structure, with its
+%%   caption and alt text, goes where the figure environment is in the
+%%   source.  The printed page does not change.  To keep LaTeX's own
+%%   behaviour, load the package with the option deferfloats.
+%%
 %% Part 17: \arXmaketitle  a title block like a research article's
 %%   Use it in place of \maketitle (Ximera class).  Title centered and tagged
 %%   H1, then the author(s), the date and the abstract, as in an arXiv paper;
@@ -177,9 +186,11 @@
 %%   property, MathCAT versions that do not know these names read them as a
 %%   function call: "composed with of f comma g", "inverse of f".
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{TailorSwiftBot_Nov_2026}[2026/11/28 v2.7 Units and math intents, theorem heads as headings, title as H1, fill-in blanks, Ximera class support, tabularray tables, language marks, alt text for pictures, named symbols, research-article title]
+\ProvidesPackage{TailorSwiftBot_Nov_2026}[2026/12/02 v2.8 Units and math intents, theorem heads as headings, title as H1, fill-in blanks, Ximera class support, tabularray tables, language marks, alt text for pictures, named symbols, research-article title, floats in reading order]
 \newif\ifTailorSwiftBot@titlemap \TailorSwiftBot@titlemaptrue
 \DeclareOption{notitlemap}{\TailorSwiftBot@titlemapfalse}
+\newif\ifTailorSwiftBot@floatshere \TailorSwiftBot@floatsheretrue
+\DeclareOption{deferfloats}{\TailorSwiftBot@floatsherefalse}
 \ProcessOptions\relax
 
 %% Loading before the class.
@@ -1414,5 +1425,26 @@
     \setcounter{problem}{0}\setcounter{section}{0}\setcounter{subsection}{0}}%
   \@afterindentfalse
   \@afterheading}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Part 18: figures and tables in reading order
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% The tagging code (latex-lab-float) defers floats: it collects their
+% structures in a Sect that is flushed at the end of the document, unless
+% the author flushes it earlier.  Here each float is tagged where it is in
+% the source instead (key float/here, LaTeX 2025-12 and later), unless the
+% package was loaded with the option deferfloats.  Set at the start of the
+% document, when the tagging code is surely loaded; the floats are collected
+% from the end of that hook on.  Without tagging, or with an older LaTeX
+% that does not have the key, nothing happens.
+\ifTailorSwiftBot@floatshere
+  \ExplSyntaxOn
+  \AddToHook{begindocument/before}[TailorSwiftBot]
+    {
+      \keys_if_exist:nnT { __tag/setup } { float/here }
+        { \tagpdfsetup { float/here } }
+    }
+  \ExplSyntaxOff
+\fi
 
 \endinput
