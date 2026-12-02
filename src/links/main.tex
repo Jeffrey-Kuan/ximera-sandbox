@@ -33,11 +33,23 @@ and a display without a number:
 \[ e^{i\pi} + 1 = 0 \]
 followed by more of the same paragraph.
 
+A \texttt{multline} that fits the PDF page but not the web page on a narrow
+screen, such as a phone: there it should break to fit the text column and
+keep its one number:
+\begin{multline}\label{eq:long}
+(a_1+a_2+a_3+a_4+a_5+a_6)^2 = a_1^2+a_2^2+a_3^2+a_4^2+a_5^2+a_6^2 \\
++ 2(a_1a_2+a_1a_3+a_1a_4+a_1a_5+a_1a_6+a_2a_3+a_2a_4+a_2a_5) \\
++ 2(a_2a_6+a_3a_4+a_3a_5+a_3a_6+a_4a_5+a_4a_6+a_5a_6)
+\end{multline}
+
 \subsection{Statements}\label{sec:statements}
 
 \begin{theorem}\label{thm:parity}
 The sum of two even numbers is even.
 \end{theorem}
+\begin{proof}
+If $m=2j$ and $n=2k$, then $m+n=2(j+k)$.
+\end{proof}
 
 \begin{lemma}[Halving]\label{lem:halving}
 Every even number is twice a whole number.
@@ -66,7 +78,8 @@ $x = \answer{2}$
 
 \begin{itemize}
 \item Equations: \eqref{eq:pythagoras}, \eqref{eq:sum} and
-  \eqref{eq:difference}; without parentheses, \ref{eq:pythagoras}.
+  \eqref{eq:difference}; the long one, \eqref{eq:long}; without
+  parentheses, \ref{eq:pythagoras}.
 \item Sections: Section~\ref{sec:equations}, Subsection~\ref{sec:statements}
   and Section~\ref{sec:problems}.
 \item Statements: Theorem~\ref{thm:parity}, Lemma~\ref{lem:halving},

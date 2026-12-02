@@ -148,6 +148,14 @@ jobs:
           find dist -name '*.html' -exec sed -i 's/\.image-environment img { width: unset; }//' {} +
           echo "pages still carrying the rule: $(grep -rl --include='*.html' 'image-environment img { width: unset; }' dist | wc -l)"
 
+      # MathJax breaks a formula that is too wide for the column into lines
+      # (src/intent.cfg), but not inside a multline. Make each multline
+      # block an equation (.github/multline.pl): it keeps its one number,
+      # and its \\ still starts a new line.
+      - name: Let wide multline formulas break into lines
+        run: |
+          find dist -name '*.html' -exec perl -0pi .github/multline.pl {} +
+
       # Each TikZ picture is put in the page as an <svg> with its own fonts
       # and classes, all with the same names (cmr10, f2, ...); with two
       # pictures on one page they collide and letters take the wrong font.

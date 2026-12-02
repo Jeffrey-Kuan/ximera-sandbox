@@ -338,3 +338,28 @@ table.tabularray th { font-weight: 600; background: #f4f4f4; }
   }
   .select-all .xm-choice-input:checked::after { content: none; }
 }
+
+/* Proofs. Ximera's "margin: 1em 0" for a proof cancels the centering of the
+   text column, so a proof sat to the left of it; and a proof had no
+   "Proof." at its start. Both as in the PDF. */
+.ximera-content:not([data-xourse-layout]) > .theorem-like.proof {
+  margin-left: auto;
+  margin-right: auto;
+}
+.theorem-like.proof::before {
+  content: "Proof.";
+  font-family: inherit;
+  font-size: 1em;
+  font-style: italic;
+  font-weight: 400;
+  margin-right: 0.4em;
+}
+
+/* A displayed formula that is still too wide after MathJax's line breaking
+   (MathJax does not break inside parentheses) scrolls sideways in its own
+   box, instead of making the whole page wider than the screen. */
+mjx-container[jax="CHTML"][display="true"] {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
