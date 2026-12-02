@@ -49,17 +49,29 @@
   \else
     \def\xmlk@text{#1}%
   \fi}
-\renewcommand{\ref}[1]{%
+%% The kind comes from \xmlk@type when the label wrote one. Some labels do
+%% not (a \label after \caption in a figure, for one); then it is read from
+%% tex4ht's own entry, \csname :autoref\endcsname{figure}1, and the label
+%% still gets its number unless it is an equation.
+\def\xmlk@equation{equation}
+\def\xmlk@ifcsname#1#2\@nil{%
+  \ifx\csname#1\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
+\def\xmlk@getkind\csname#1\endcsname#2#3\@nil{\def\xmlk@kind{#2}}
+\DeclareRobustCommand{\ref}[1]{%
   \begingroup
   \def\xmlk@text{#1}%
-  \@ifundefined{xmlk@t@#1}{}{%
-    \edef\xmlk@kind{\csname xmlk@t@#1\endcsname}%
-    \def\xmlk@equation{equation}%
-    \ifx\xmlk@kind\xmlk@equation\else
-      \@ifundefined{r@#1}{}{%
-        \expandafter\let\expandafter\xmlk@r\csname r@#1\endcsname
-        \expandafter\xmlk@first\xmlk@r\@nil}%
-    \fi}%
+  \@ifundefined{r@#1}{}{%
+    \expandafter\let\expandafter\xmlk@r\csname r@#1\endcsname
+    \@ifundefined{xmlk@t@#1}%
+      {\expandafter\xmlk@first\xmlk@r\@nil
+       \def\xmlk@kind{}%
+       \ifx\xmlk@text\@empty\else
+         \expandafter\xmlk@ifcsname\xmlk@text\@nil
+           {\expandafter\xmlk@getkind\xmlk@text\@nil}{}%
+       \fi}%
+      {\edef\xmlk@kind{\csname xmlk@t@#1\endcsname}%
+       \expandafter\xmlk@first\xmlk@r\@nil}%
+    \ifx\xmlk@kind\xmlk@equation \def\xmlk@text{#1}\fi}%
   %% tex4ht's \csname :autoref\endcsname{section} would print "section".
   \expandafter\def\csname :autoref\endcsname##1{}%
   \HCode{<a class="reference" href="\##1">}\xmlk@text\HCode{</a>}%
