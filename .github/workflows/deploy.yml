@@ -148,6 +148,15 @@ jobs:
           find dist -name '*.html' -exec sed -i 's/\.image-environment img { width: unset; }//' {} +
           echo "pages still carrying the rule: $(grep -rl --include='*.html' 'image-environment img { width: unset; }' dist | wc -l)"
 
+      # Each TikZ picture is put in the page as an <svg> with its own fonts
+      # and classes, all with the same names (cmr10, f2, ...); with two
+      # pictures on one page they collide and letters take the wrong font.
+      # Give each picture's names an ending of their own. A workaround for
+      # tex4npm 2.0.0 (see .github/svg-names.pl).
+      - name: Keep each picture's fonts apart
+        run: |
+          find dist -name '*.html' -exec perl -0pi .github/svg-names.pl {} +
+
       # Site-specific CSS. Appending it to the bundled stylesheet puts these
       # rules last, so they override the Ximera defaults.
       - name: Add custom CSS
