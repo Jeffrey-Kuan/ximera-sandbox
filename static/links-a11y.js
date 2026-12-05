@@ -82,6 +82,16 @@ function focusTarget(t) {
   return parent;
 }
 
+// Height of the page's header when it stays at the top of the window.
+function headerHeight() {
+  let h = 0;
+  for (const e of document.querySelectorAll('header, .ximera-header')) {
+    const pos = getComputedStyle(e).position;
+    if (pos === 'sticky' || pos === 'fixed') h = Math.max(h, e.getBoundingClientRect().bottom);
+  }
+  return Math.max(0, h);
+}
+
 document.addEventListener('click', (event) => {
   if (event.defaultPrevented || event.button !== 0) return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -95,8 +105,11 @@ document.addEventListener('click', (event) => {
     if (!f.matches('a[href], button, input, select, textarea, [tabindex]')) {
       f.setAttribute('tabindex', '-1');
     }
-    // Scrolls only if needed, for example to show a section's heading just
-    // above the label the browser scrolled to.
-    f.focus();
+    // The browser put the label's spot at the top of the window, under the
+    // page's sticky header, and the heading just above it out of sight.
+    // Instead, show what gets the focus at the top, below the header.
+    f.style.scrollMarginTop = (headerHeight() + 16) + 'px';
+    f.scrollIntoView({ block: 'start' });
+    f.focus({ preventScroll: true });
   });
 });
