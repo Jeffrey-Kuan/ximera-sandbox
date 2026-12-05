@@ -57,6 +57,23 @@ function whenMathJaxIsDone(fn) {
 }
 whenMathJaxIsDone(numberEquationLinks);
 
+// ---- citations --------------------------------------------------------------------
+// \cite{Szego} is written as [<a href="#XSzego">2</a>]: the brackets are
+// outside the link, so a screen reader read the link as "2" alone. Each
+// link to an entry of the bibliography is now read "Citation 2".
+function nameCitationLinks() {
+  for (const link of document.querySelectorAll('.cite a[href^="#"]')) {
+    if (!link.hasAttribute('aria-label')) {
+      link.setAttribute('aria-label', 'Citation ' + link.textContent.trim());
+    }
+  }
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', nameCitationLinks);
+} else {
+  nameCitationLinks();
+}
+
 // ---- 2. focus -------------------------------------------------------------------
 // The element that should get the focus for a link's target.
 function focusTarget(t) {
