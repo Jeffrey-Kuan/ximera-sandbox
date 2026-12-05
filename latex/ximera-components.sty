@@ -89,6 +89,9 @@ free-response,hint,foldable,proof,dialogue,verbatim,video,xkcd\do{%
 %% Defined here, for the PDF as well, because the .aux file is read before
 %% the web page's own settings are.
 \providecommand{\xmlk@type}[2]{\global\@namedef{xmlk@t@#1}{#2}}
+%% ... and the environment it is in (lemma, problem, ...), as \xmlk@env:
+%% the link's spoken name ("Lemma 1") comes from it.
+\providecommand{\xmlk@env}[2]{\global\@namedef{xmlk@e@#1}{#2}}
 
 \let\@argdef\xmcomp@savedargdef
 \endinput

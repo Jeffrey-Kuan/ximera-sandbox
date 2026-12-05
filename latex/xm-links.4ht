@@ -14,6 +14,10 @@
 %%     align, and the script takes the number and the place from MathJax.
 %%   * \ref to a theorem, lemma, ..., or a problem, exercise, ... shows its
 %%     number, which the page now shows in the heading (latex/xm-a11y.4ht).
+%%   * Each link also gets a name for screen readers that says what it points
+%%     to, as aria-label="Lemma 1": its text is the number alone, so in a
+%%     list of links ("1", "1", "1") a theorem, a problem and an equation
+%%     sounded the same.
 %%   * Text that follows a display (equation, align, \[ \]) in the same
 %%     paragraph is put in a paragraph of its own.  Before, it was loose
 %%     text between two blocks, outside the column of text.
@@ -23,10 +27,39 @@
 %% section, equation, problem, ...) to the .aux file, as \xmlk@type, which
 %% ximera-components.sty defines.  \ref reads it on the next pass.
 \let\xmlk@oldlabel\label
+%% It also writes the environment the label is in (\@currenvir: lemma,
+%% problem, align, ...), as \xmlk@env, for the link's spoken name.
 \renewcommand{\label}[1]{%
   \xmlk@oldlabel{#1}%
   \ifdefined\@currentcounter
     \protected@write\@auxout{}{\string\xmlk@type{#1}{\@currentcounter}}%
+  \fi
+  \protected@write\@auxout{}{\string\xmlk@env{#1}{\@currenvir}}}
+
+%% ---- the word a link's spoken name starts with --------------------------------
+%% Looked up first by the label's environment (a lemma may share the theorem
+%% counter, so the counter cannot tell a lemma from a theorem), then by its
+%% counter (a section's label is in no environment of its own). A label
+%% found in neither gets no spoken name: the link reads as its text, as
+%% before. To add a kind:  \xmlk@word{environment or counter}{Word}
+\def\xmlk@word#1#2{\@namedef{xmlk@w@#1}{#2}}
+\xmlk@word{theorem}{Theorem}       \xmlk@word{lemma}{Lemma}
+\xmlk@word{corollary}{Corollary}   \xmlk@word{proposition}{Proposition}
+\xmlk@word{definition}{Definition} \xmlk@word{conjecture}{Conjecture}
+\xmlk@word{claim}{Claim}           \xmlk@word{fact}{Fact}
+\xmlk@word{axiom}{Axiom}           \xmlk@word{observation}{Observation}
+\xmlk@word{remark}{Remark}         \xmlk@word{example}{Example}
+\xmlk@word{algorithm}{Algorithm}   \xmlk@word{notation}{Notation}
+\xmlk@word{problem}{Problem}       \xmlk@word{exercise}{Exercise}
+\xmlk@word{question}{Question}     \xmlk@word{exploration}{Exploration}
+\xmlk@word{equation}{Equation}     \xmlk@word{figure}{Figure}
+\xmlk@word{table}{Table}           \xmlk@word{footnote}{Footnote}
+\xmlk@word{part}{Part}             \xmlk@word{chapter}{Chapter}
+\xmlk@word{section}{Section}       \xmlk@word{subsection}{Section}
+\xmlk@word{subsubsection}{Section} \xmlk@word{paragraph}{Paragraph}
+\def\xmlk@findword#1{%
+  \ifx\xmlk@wordfound\@empty
+    \@ifundefined{xmlk@w@#1}{}{\edef\xmlk@wordfound{\csname xmlk@w@#1\endcsname}}%
   \fi}
 
 %% Every kind of label but an equation gets LaTeX's number.  An equation keeps
@@ -60,6 +93,7 @@
 \DeclareRobustCommand{\ref}[1]{%
   \begingroup
   \def\xmlk@text{#1}%
+  \def\xmlk@kind{}%
   \@ifundefined{r@#1}{}{%
     \expandafter\let\expandafter\xmlk@r\csname r@#1\endcsname
     \@ifundefined{xmlk@t@#1}%
@@ -74,7 +108,18 @@
     \ifx\xmlk@kind\xmlk@equation \def\xmlk@text{#1}\fi}%
   %% tex4ht's \csname :autoref\endcsname{section} would print "section".
   \expandafter\def\csname :autoref\endcsname##1{}%
-  \HCode{<a class="reference" href="\##1">}\xmlk@text\HCode{</a>}%
+  %% The spoken name: the word, then the number. An equation's number is
+  %% not known yet (the label's name stands in); static/links-a11y.js
+  %% writes MathJax's number in both the text and the spoken name.
+  \def\xmlk@wordfound{}%
+  \@ifundefined{xmlk@e@#1}{}{\xmlk@findword{\csname xmlk@e@#1\endcsname}}%
+  \xmlk@findword{\xmlk@kind}%
+  \ifx\xmlk@wordfound\@empty
+    \HCode{<a class="reference" href="\##1">}%
+  \else
+    \HCode{<a class="reference" href="\##1" aria-label="}\xmlk@wordfound\HCode{ }\xmlk@text\HCode{">}%
+  \fi
+  \xmlk@text\HCode{</a>}%
   \endgroup}
 
 %% ---- a paragraph after display math -------------------------------------------

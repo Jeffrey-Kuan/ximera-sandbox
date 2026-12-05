@@ -40,6 +40,9 @@ function numberEquationLinks() {
     const m = shown.match(/^\((.*)\)$/);
     link.textContent = m ? m[1] : shown;                 // \eqref adds ( )
     link.setAttribute('href', '#mjx-eqn:' + id);
+    // The spoken name (latex/xm-links.4ht) has the label's name in place of
+    // the number; NVDA and other screen readers read it instead of the text.
+    link.setAttribute('aria-label', 'Equation ' + link.textContent);
   }
 }
 
