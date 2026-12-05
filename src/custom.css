@@ -339,10 +339,11 @@ table.tabularray th { font-weight: 600; background: #f4f4f4; }
   .select-all .xm-choice-input:checked::after { content: none; }
 }
 
-/* Proofs. Ximera's "margin: 1em 0" for a proof cancels the centering of the
-   text column, so a proof sat to the left of it; and a proof had no
-   "Proof." at its start. Both as in the PDF. */
-.ximera-content:not([data-xourse-layout]) > .theorem-like.proof {
+/* Proofs and problems. Ximera's "margin: 1em 0" for them cancels the
+   centering of the text column, so they sat to the left of it. And a proof
+   had no "Proof." at its start. Both as in the PDF. */
+.ximera-content:not([data-xourse-layout]) > .theorem-like.proof,
+.ximera-content:not([data-xourse-layout]) > .problem-environment {
   margin-left: auto;
   margin-right: auto;
 }
