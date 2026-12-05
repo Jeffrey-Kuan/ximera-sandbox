@@ -355,15 +355,6 @@ table.tabularray th { font-weight: 600; background: #f4f4f4; }
   margin-right: 0.4em;
 }
 
-/* A displayed formula that is still too wide after MathJax's line breaking
-   (MathJax does not break inside parentheses) scrolls sideways in its own
-   box, instead of making the whole page wider than the screen. */
-mjx-container[jax="CHTML"][display="true"] {
-  max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-}
-
 /* Problem boxes: Ximera's blue (#1976d2) on the box's background is 4.3:1,
    below the 4.5:1 that WCAG AA asks of text this size. A slightly darker
    blue is 5.4:1 there and looks almost the same. */
