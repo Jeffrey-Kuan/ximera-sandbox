@@ -339,6 +339,16 @@ table.tabularray th { font-weight: 600; background: #f4f4f4; }
   .select-all .xm-choice-input:checked::after { content: none; }
 }
 
+/* No scroll bar on displayed formulas. Ximera gives the box around each one
+   "overflow: auto"; a numbered formula reaches the box's right edge (its
+   number sits there), and MathJax's "?" button, shown when the formula has
+   the keyboard focus, sticks out past it, so a scroll bar appeared (on
+   Windows; a Mac hides it). */
+.ximera-content .mathjax-env,
+.ximera-content .mathjax-block {
+  overflow: visible;
+}
+
 /* Proofs and problems. Ximera's "margin: 1em 0" for them cancels the
    centering of the text column, so they sat to the left of it. And a proof
    had no "Proof." at its start. Both as in the PDF. */
