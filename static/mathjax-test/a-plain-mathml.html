@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MathJax only: A, MathML without MathJax's extra attributes</title>
+<!-- A test page for screen readers. Nothing of Ximera is here: only MathJax 4
+     with the accessibility settings of the sandbox's src/intent.cfg (MathJax's
+     speech off, its MathML for screen readers on), and one change:
+     MathJax's extra attributes (data-semantic-..., data-latex) are removed from the MathML. -->
+<script>
+window.MathJax = {
+  options: {
+    enableSpeech: false,
+    enableBraille: false,
+    menuOptions: {settings: {speech: false, braille: false, assistiveMml: true}}
+  },
+  tex: { tags: 'ams' },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        // Remove MathJax's extra attributes (data-semantic-..., data-latex,
+        // data-speech-node) from the MathML that screen readers get.
+        document.querySelectorAll('mjx-assistive-mml math, mjx-assistive-mml math *').forEach(function (el) {
+          Array.from(el.attributes).forEach(function (a) {
+            if (a.name.indexOf('data-') === 0) { el.removeAttribute(a.name); }
+          });
+        });
+      });
+    }
+  }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js"></script>
+<style>
+  body { font-family: sans-serif; max-width: 40em; margin: 2em auto; padding: 0 16px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<h1>MathJax only: A, MathML without MathJax's extra attributes</h1>
+<p>No Ximera here. MathJax 4 with the sandbox's settings, and one change: the MathML has none of MathJax's extra (data-semantic) attributes.</p>
+
+<h2>1. With a number and a label</h2>
+\begin{equation}\label{eq:pythagoras} a^2+b^2=c^2 \end{equation}
+
+<h2>2. With a number, no label</h2>
+\begin{equation} a^2+b^2=c^2 \end{equation}
+
+<h2>3. No number, no label</h2>
+\[ a^2+b^2=c^2 \]
+
+<p>End of the test.</p>
+</body>
+</html>
