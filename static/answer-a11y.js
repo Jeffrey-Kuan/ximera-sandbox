@@ -322,3 +322,8 @@ import(new URL('alt-a11y.js', import.meta.url).href);
 // Equation numbers as link text, and the focus moved to a link's target; see
 // links-a11y.js.
 import(new URL('links-a11y.js', import.meta.url).href);
+
+// ---- numbered equations -------------------------------------------------------
+// The row that holds an equation's number, as a row a screen reader can
+// read; see math-a11y.js.
+import(new URL('math-a11y.js', import.meta.url).href);
