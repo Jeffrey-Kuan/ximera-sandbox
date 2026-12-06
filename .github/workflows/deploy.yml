@@ -194,6 +194,19 @@ jobs:
             echo "static files added: $(find static -type f | wc -l)"
           fi
 
+      # A browser may go on using its old copy of a helper script
+      # (answer-a11y.js, links-a11y.js, ...) after the site has changed; a
+      # hard reload does not always fetch scripts that are loaded by other
+      # scripts. So each place that loads one gets this build's commit in
+      # the address ('links-a11y.js' becomes 'links-a11y.js?v=6b17641'): a
+      # new build is a new address, which no browser has a copy of.
+      - name: Give the helper scripts a new address for each build
+        run: |
+          v=${GITHUB_SHA::7}
+          find dist \( -name '*.html' -o -name '*-a11y.js' \) -exec sed -i "s/\(-a11y\.js\)'/\1?v=$v'/g" {} +
+          grep -q "answer-a11y.js?v=$v'" dist/links/main.html
+          grep -q "math-a11y.js?v=$v'" dist/answer-a11y.js
+
       # A tagged, accessible PDF of every activity, made from the same .tex
       # file as its web page. LuaLaTeX compiles the activity with tagging
       # switched on and TailorSwiftBot_Nov_2026.sty loaded before the class;

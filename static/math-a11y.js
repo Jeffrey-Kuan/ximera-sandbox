@@ -18,8 +18,9 @@ const MATHML = 'http://www.w3.org/1998/Math/MathML';
 
 function ordinaryRows(root) {
   for (const row of root.querySelectorAll('mjx-assistive-mml mlabeledtr')) {
+    // A bare <mtr>: the row's own attributes (MathJax's data-semantic-...)
+    // are not carried over.
     const mtr = document.createElementNS(MATHML, 'mtr');
-    for (const a of row.attributes) mtr.setAttribute(a.name, a.value);
     while (row.firstChild) mtr.appendChild(row.firstChild);
     row.replaceWith(mtr);
   }
