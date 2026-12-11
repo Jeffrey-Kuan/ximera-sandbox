@@ -24,6 +24,7 @@
 %%   \xmnewfunction[<spoken-name>]{\cmd}{<symbol>}   then \cmd, \cmd[f], \cmd[f](t)
 %%   \xmnewsymbol[<spoken-name>]{\cmd}{<symbol>}     then \cmd
 %%   \xmfunction{R}(x)   \xmcompose{f}{g}(x)   \xminv{f}(x)   \xmtrans[T]{A}
+%%   \xmsuper[<spoken base>]{<base>}^{<upper>}_{<lower>}
 %%   \xmvec{v}  \xmvec*{v}   \xmunitvec{v}  \xmunitvec*{v}
 %%   \xmdot{u}{v}   \xmcross{u}{v}
 %%   \xmblank[<width>]   \xmblankspoken{<words>}
@@ -245,6 +246,12 @@
   }
 
 \ExplSyntaxOff
+
+%% ---- a superscript that is a label, not a power ---------------------------
+%% \xmsuper[<spoken base>]{<base>}^{<upper>}_{<lower>}: in print just the
+%% symbol with its scripts.  (web/intent.cfg gives it its reading.)
+\NewDocumentCommand \xmsuper { o m e{^_} }
+  {#2\IfValueT{#3}{^{#3}}\IfValueT{#4}{_{#4}}}
 
 %% ---- tables ------------------------------------------------------------------
 %% Settings for tabularray tables (tblr): xmcolhead, caption and summary,

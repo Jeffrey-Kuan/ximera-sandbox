@@ -156,6 +156,13 @@
 %%   LaTeX provides itself, also work; \xmalt is the form that Ximera web
 %%   pages understand as well.
 %%
+%% Part 20: \xmsuper[<spoken base>]{<base>}^{<upper>}_{<lower>}  (v2.11)
+%%   a superscript that is a label, not a power.  Prints what
+%%   <base>^{<upper>}_{<lower>} prints; \xmsuper{p}^{\alpha}_{t} is read
+%%   "p subscript t superscript alpha", not "p to the power of alpha".
+%%   A base with an accent needs its spoken name:
+%%   \xmsuper[J-tilde]{\widetilde{J}}^{(k)}_{z}
+%%
 %% Part 19: links made by \ref, \eqref and \cite say what they point to
 %%   (no command; automatic)  (v2.10)
 %%   The text of such a link is a bare number.  Each one gets alternative
@@ -197,7 +204,7 @@
 %%   property, MathCAT versions that do not know these names read them as a
 %%   function call: "composed with of f comma g", "inverse of f".
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{TailorSwiftBot_Dec_2026}[2026/12/10 v2.10 Units and math intents, theorem heads as headings, title as H1, fill-in blanks, Ximera class support, tabularray tables, language marks, alt text for pictures, named symbols, research-article title, floats in reading order, names for reference and citation links]
+\ProvidesPackage{TailorSwiftBot_Dec_2026}[2026/12/11 v2.11 Units and math intents, theorem heads as headings, title as H1, fill-in blanks, Ximera class support, tabularray tables, language marks, alt text for pictures, named symbols, research-article title, floats in reading order, names for reference and citation links, superscripts that are labels]
 \newif\ifTailorSwiftBot@titlemap \TailorSwiftBot@titlemaptrue
 \DeclareOption{notitlemap}{\TailorSwiftBot@titlemapfalse}
 \newif\ifTailorSwiftBot@floatshere \TailorSwiftBot@floatsheretrue
@@ -1563,6 +1570,53 @@
   }
   { }
 \ExplSyntaxOff
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Part 20: \xmsuper -- a superscript that is a label, not a power
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \xmsuper[<spoken base>]{<base>}^{<upper>}_{<lower>}
+% Written in front of a symbol: the base goes in braces and the scripts
+% follow as usual, in either order.  It prints exactly what
+% <base>^{<upper>}_{<lower>} prints.  A screen reader, which reads every
+% superscript as a power ("p to the power of alpha"), is told that this
+% one is a label:  \xmsuper{p}^{\alpha}_{t}  is read "p subscript t
+% superscript alpha".  Without a ^ nothing is marked.
+%
+% The base is one symbol.  It is marked without a group of its own, so the
+% scripts stay on the symbol itself and sit where they always sit; the
+% empty group at the end keeps the symbol together when the base has an
+% accent.  A base with an accent (\widetilde{J}, \hat{x}) cannot carry the
+% mark; give its spoken name in brackets, with hyphens for spaces:
+%     \xmsuper[J-tilde]{\widetilde{J}}^{(k)}_{z}
+% It can be the function of \xmfunction and can be used inside its own
+% scripts or base; each use has argument names of its own ($b7, $u7, $s7).
+% A real power of such a symbol is written with parentheses, as usual:
+%     \left( \xmsuper{p}^{\alpha}_{t} \right)^2
+\newcount\tsb@super@count
+\NewDocumentCommand \xmsuper { o m e{^_} }
+  {%
+    \IfNoValueTF {#3}
+      {#2\IfValueT{#4}{_{#4}}}%
+      {%
+        \global\advance\tsb@super@count\@ne
+        \expandafter\tsb@super@do\expandafter{\the\tsb@super@count}{#1}{#2}{#3}{#4}%
+      }%
+  }
+% #1 = number of this use, #2 = spoken base or -NoValue-, #3 = base,
+% #4 = upper, #5 = lower or -NoValue-
+\long\def\tsb@super@do#1#2#3#4#5{%
+  \IfNoValueTF {#2}
+    {%
+      \IfNoValueTF {#5}
+        {\MathMLintent{superscript:infix($b#1,$u#1)}{{\MathMLarg{b#1}{#3}^{\MathMLarg{u#1}{{#4}}}{}}}}%
+        {\MathMLintent{superscript:infix(subscript:infix($b#1,$s#1),$u#1)}{{\MathMLarg{b#1}{#3}^{\MathMLarg{u#1}{{#4}}}_{\MathMLarg{s#1}{{#5}}}{}}}}%
+    }%
+    {%
+      \IfNoValueTF {#5}
+        {\MathMLintent{superscript:infix(#2,$u#1)}{{#3^{\MathMLarg{u#1}{{#4}}}{}}}}%
+        {\MathMLintent{superscript:infix(subscript:infix(#2,$s#1),$u#1)}{{#3^{\MathMLarg{u#1}{{#4}}}_{\MathMLarg{s#1}{{#5}}}{}}}}%
+    }%
+}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Part 12: the Ximera class
