@@ -372,3 +372,11 @@ table.tabularray th { font-weight: 600; background: #f4f4f4; }
 :root {
   --ximera-color-env-problem: #1565c0;
 }
+
+/* The title of a page is its h1 and the other headings are one level higher
+   than tex4ht writes them (h2 for a section, ...; .github/page-structure.pl).
+   Ximera's rule for "body h4" would now reach the heading of a theorem,
+   which used to be h5: keep its line height as it was. */
+h4.theorem-like-heading {
+  line-height: inherit;
+}

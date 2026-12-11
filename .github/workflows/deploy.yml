@@ -294,6 +294,27 @@ jobs:
             printf '%s\n' '<!DOCTYPE html>' '<html lang="en"><head><meta charset="utf-8">' '<title>Ximera Sandbox</title>' '<meta http-equiv="refresh" content="0; url=sandbox.html">' '</head><body><p><a href="sandbox.html">Ximera Sandbox</a></p></body></html>' > dist/index.html
           fi
 
+      # Page structure for screen readers (.github/page-structure.pl):
+      #   * every page says what language it is in (<html lang="en">);
+      #   * the title of a page, which Ximera writes hidden, becomes the
+      #     page's <h1>, shown above the abstract;
+      #   * on an activity page the other headings move up one level, so
+      #     that a section is <h2> and no level is skipped (tex4ht writes
+      #     \section as <h3>).  src/custom.css keeps their look.
+      # Hand-written pages under static/ already have an <h1> and are left
+      # as they are.
+      - name: Page language, title and heading levels
+        env:
+          PAGE_LANGUAGE: en
+        run: |
+          find dist -name '*.html' -exec perl -0777 -pi .github/page-structure.pl {} +
+          for page in dist/*/main.html dist/*/*/main.html; do
+            [ -f "$page" ] || continue
+            grep -q '<html lang="' "$page" || { echo "::error::no language on $page"; exit 1; }
+            [ "$(grep -o '<h1[ >]' "$page" | wc -l)" -eq 1 ] || { echo "::error::$page does not have exactly one h1"; exit 1; }
+          done
+          echo "pages with a language and one h1: $(grep -l '<h1[ >]' dist/*/main.html dist/*/*/main.html | wc -l)"
+
       - name: Sanity check
         run: |
           test -s dist/ximera.js
