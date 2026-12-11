@@ -209,7 +209,7 @@ jobs:
 
       # A tagged, accessible PDF of every activity, made from the same .tex
       # file as its web page. LuaLaTeX compiles the activity with tagging
-      # switched on and TailorSwiftBot_Nov_2026.sty loaded before the class;
+      # switched on and TailorSwiftBot_Dec_2026.sty loaded before the class;
       # nothing in the activity itself changes. The PDF is published next to
       # the page, as <activity>/main.pdf, and the page gets a link to it.
       # This works on a copy of src/, so the web build's files are not
@@ -219,7 +219,7 @@ jobs:
         run: |
           work=$(mktemp -d)
           cp -R src "$work/src"
-          export TEXINPUTS="$PWD/src/.tex4npm/texmf//:$PWD/latex//:$PWD/TailorSwiftBot_Nov_2026//:"
+          export TEXINPUTS="$PWD/src/.tex4npm/texmf//:$PWD/latex//:$PWD/TailorSwiftBot_Dec_2026//:"
           meta='\DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=UA-2,testphase=latest,tagging-setup={math/setup=mathml-SE}}'
           # \answer, multipleChoice, hint and the like live in packages of
           # their own (ximera-answer.sty, ...) which the class does not load.
@@ -254,7 +254,7 @@ jobs:
             for attempt in 1 2 3 4; do
               ( cd "$dir"
                 for pass in 1 2; do
-                  lualatex -interaction=nonstopmode -shell-escape -jobname=main-tagged "$meta\\RequirePackage{TailorSwiftBot_Nov_2026}\\AddToHook{class/ximera/after}{$extras}\\input{main.tex}" > main-tagged.txt 2>&1 || true
+                  lualatex -interaction=nonstopmode -shell-escape -jobname=main-tagged "$meta\\RequirePackage{TailorSwiftBot_Dec_2026}\\AddToHook{class/ximera/after}{$extras}\\input{main.tex}" > main-tagged.txt 2>&1 || true
                 done )
               [ "$attempt" = 4 ] && break
               bash .github/install-missing.sh "$dir/main-tagged.log" || break

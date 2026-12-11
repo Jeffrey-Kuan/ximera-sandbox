@@ -64,7 +64,7 @@ Besides its web page, each activity is published as a tagged, accessible
 PDF made from the same `.tex` file: `first-steps/main.pdf` next to
 `first-steps/main.html`, and so on. Each page has a link to its PDF at the
 top. The build compiles the activity a second time with LuaLaTeX, with
-tagging switched on and `TailorSwiftBot_Nov_2026/TailorSwiftBot_Nov_2026.sty`
+tagging switched on and `TailorSwiftBot_Dec_2026/TailorSwiftBot_Dec_2026.sty`
 loaded before the class; nothing has to be added to the activity. The
 `\xm...` commands put the same MathML intent into the PDF as into the web
 page. An activity that LuaLaTeX cannot compile gets no PDF and no link, and
@@ -78,7 +78,7 @@ print normally puts on the correct `\choice` is left out as well.
 A `tblr` table (tabularray) is typeset in the PDF as a `tabular`, because
 LaTeX can tag those: its cells become table cells with header rows and
 columns taken from `rowhead` and `xmcolhead`. The author's table is not
-changed; `TailorSwiftBot_Nov_2026.sty` does the conversion.
+changed; `TailorSwiftBot_Dec_2026.sty` does the conversion.
 
 ## Editing in a Codespace
 
