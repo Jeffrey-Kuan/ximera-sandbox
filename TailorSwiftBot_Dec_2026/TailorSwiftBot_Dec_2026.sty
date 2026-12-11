@@ -156,6 +156,14 @@
 %%   LaTeX provides itself, also work; \xmalt is the form that Ximera web
 %%   pages understand as well.
 %%
+%% Part 19: links made by \ref, \eqref and \cite say what they point to
+%%   (no command; automatic)  (v2.10)
+%%   The text of such a link is a bare number.  Each one gets alternative
+%%   text on its Link element: "Equation 1", "Theorem 3.1", "Citation 2",
+%%   as on the web page.  Nothing changes in print or in how the commands
+%%   are written.  \xmlinkword{<counter>}{<Word>} adds or changes a word;
+%%   \xmlinknamesfalse in the preamble switches it off.
+%%
 %% Part 18: figures and tables in reading order (no command; automatic)
 %%   LaTeX's tagging collects every float (figure, table) into a separate
 %%   group that is placed at the end of the document, so a screen reader
@@ -189,7 +197,7 @@
 %%   property, MathCAT versions that do not know these names read them as a
 %%   function call: "composed with of f comma g", "inverse of f".
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{TailorSwiftBot_Dec_2026}[2026/12/07 v2.9 Units and math intents, theorem heads as headings, title as H1, fill-in blanks, Ximera class support, tabularray tables, language marks, alt text for pictures, named symbols, research-article title, floats in reading order]
+\ProvidesPackage{TailorSwiftBot_Dec_2026}[2026/12/10 v2.10 Units and math intents, theorem heads as headings, title as H1, fill-in blanks, Ximera class support, tabularray tables, language marks, alt text for pictures, named symbols, research-article title, floats in reading order, names for reference and citation links]
 \newif\ifTailorSwiftBot@titlemap \TailorSwiftBot@titlemaptrue
 \DeclareOption{notitlemap}{\TailorSwiftBot@titlemapfalse}
 \newif\ifTailorSwiftBot@floatshere \TailorSwiftBot@floatsheretrue
@@ -1402,6 +1410,158 @@
           }
       }
   }
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Part 19: links made by \ref, \eqref and \cite say what they point to
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% The text of such a link is a bare number: "1" for \ref, "(1)" around the
+% link for \eqref, "2" inside brackets for \cite.  In a list of links, or
+% read out of context, an equation, a theorem and a citation all sound the
+% same.  Here each of these links gets alternative text on its Link
+% element, "Equation 1", "Theorem 3.1", "Citation 2", as the web page does
+% with aria-label (web/latex/xm-links.4ht, web/static/links-a11y.js).
+% Nothing changes in how \ref, \eqref and \cite are written, and nothing
+% changes in print.
+%
+% The word comes from what the label points to: hyperref's target name
+% starts with the counter (equation.3, theorem.3.1, section.2; AMS.3 for an
+% equation with a \tag), and the table below gives the word for a counter.  A counter that is not in the
+% table gets no name, and the link is read as its text, as before.  To add
+% or change a word:     \xmlinkword{<counter>}{<Word>}
+% With theorem-like environments that share one counter the word is that
+% counter's:  \xmlinkword{theorem}{Statement}  would suit them all.
+% To switch all of this off:   \xmlinknamesfalse   (in the preamble).
+%
+% How: \ref notes the name before it makes its link.  tagpdf opens the Link
+% element when the link starts (hook pdfannot/link/GoTo/before); right
+% after that the name is put on that element as its Alt, in the way \xmalt
+% puts a description on a Figure.  For \cite the number is known only when
+% it is typeset inside the link (hook bibcite/before of the tagging code),
+% so the name is set there.  Links made in other ways (\href, \url,
+% \autoref, the table of contents, footnote marks) are left alone.
+\newif\ifxmlinknames \xmlinknamestrue
+\tl_new:N  \g__tsb_lk_name_tl     % the name for the link that \ref is about to make
+\tl_new:N  \l__tsb_lk_kind_tl
+\tl_new:N  \l__tsb_lk_word_tl
+\str_new:N \l__tsb_lk_hex_str
+\prop_new:N \g__tsb_lk_words_prop
+\NewDocumentCommand \xmlinkword { m m }
+  { \prop_gput:Nnn \g__tsb_lk_words_prop {#1} {#2} }
+\clist_map_inline:nn
+  {
+    {theorem}{Theorem}, {lemma}{Lemma}, {corollary}{Corollary},
+    {proposition}{Proposition}, {definition}{Definition},
+    {conjecture}{Conjecture}, {claim}{Claim}, {fact}{Fact}, {axiom}{Axiom},
+    {observation}{Observation}, {remark}{Remark}, {example}{Example},
+    {algorithm}{Algorithm}, {notation}{Notation}, {problem}{Problem},
+    {exercise}{Exercise}, {question}{Question}, {exploration}{Exploration},
+    {equation}{Equation}, {AMS}{Equation}, {figure}{Figure}, {table}{Table},
+    {part}{Part}, {chapter}{Chapter}, {section}{Section},
+    {subsection}{Section}, {subsubsection}{Section}, {paragraph}{Paragraph},
+    {appendix}{Appendix}
+  }
+  { \xmlinkword #1 }
+\cs_new:Npn \__tsb_lk_before_dot:w #1 . #2 \q_stop {#1}
+% \__tsb_lk_name:n {<label>} sets \g__tsb_lk_name_tl to "Equation 3", or
+% leaves it empty when the label is unknown or its kind has no word.
+\cs_new_protected:Npn \__tsb_lk_name:n #1
+  {
+    \tl_gclear:N \g__tsb_lk_name_tl
+    \bool_lazy_all:nT
+      {
+        { \legacy_if_p:n { xmlinknames } }
+        { \cs_if_exist_p:c { r@#1 } }
+        { \cs_if_exist_p:N \getrefbykeydefault }
+      }
+      {
+        \tl_set:Ne \l__tsb_lk_kind_tl { \getrefbykeydefault {#1} { anchor } { } }
+        \tl_set:Ne \l__tsb_lk_kind_tl
+          { \exp_after:wN \__tsb_lk_before_dot:w \l__tsb_lk_kind_tl . \q_stop }
+        % an unnumbered heading's target is "subsection*.5": the same word
+        \tl_remove_all:Nn \l__tsb_lk_kind_tl { * }
+        \prop_get:NVNT \g__tsb_lk_words_prop \l__tsb_lk_kind_tl \l__tsb_lk_word_tl
+          {
+            \tl_gset:Ne \g__tsb_lk_name_tl
+              { \l__tsb_lk_word_tl \c_space_tl \text_purify:n { \getrefnumber {#1} } }
+          }
+      }
+  }
+% \__tsb_lk_put:nn {<tag>} {<name>}: if the structure element that is open
+% now has this tag, give it the name as its Alt.
+\cs_new_protected:Npn \__tsb_lk_put:nn #1#2
+  {
+    \bool_lazy_all:nT
+      {
+        { \cs_if_exist_p:N \tag_if_active:TF }
+        { \cs_if_exist_p:N \__tag_struct_prop_gput:nnn }
+        { \cs_if_exist_p:N \tag_get:n }
+      }
+      {
+        \tag_if_active:T
+          {
+            \str_if_eq:eeT { \tag_get:n { struct_tag } } {#1}
+              {
+                \str_set_convert:Nenn \l__tsb_lk_hex_str
+                  { \text_purify:n {#2} } { default } { utf16/hex }
+                \exp_args:Nnne \__tag_struct_prop_gput:nnn
+                  { \tag_get:n { struct_num } } { Alt } { < \l__tsb_lk_hex_str > }
+              }
+          }
+      }
+  }
+\cs_generate_variant:Nn \__tsb_lk_put:nn { nV , ne }
+% the link of a \ref: tagpdf has just opened its Link element
+\hook_gput_code:nnn { pdfannot/link/GoTo/before } { TailorSwiftBot/linkname }
+  {
+    \tl_if_empty:NF \g__tsb_lk_name_tl
+      {
+        \__tsb_lk_put:nV { Link } \g__tsb_lk_name_tl
+        \tl_gclear:N \g__tsb_lk_name_tl
+      }
+  }
+\hook_gset_rule:nnnn { pdfannot/link/GoTo/before } { TailorSwiftBot/linkname } { after } { tagpdf }
+% \ref, and with it \eqref: taken over at the end of \begin{document}, when
+% hyperref has made its own \ref.  \ref* makes no link and gets no name.
+\AddToHook { begindocument/end }
+  {
+    \cs_if_exist:NT \hypersetup
+      {
+        \NewCommandCopy \__tsb_lk_ref:w \ref
+        \RenewDocumentCommand \ref { s m }
+          {
+            \IfBooleanTF {#1}
+              { \__tsb_lk_ref:w * {#2} }
+              {
+                \__tsb_lk_name:n {#2}
+                \__tsb_lk_ref:w {#2}
+                \tl_gclear:N \g__tsb_lk_name_tl
+              }
+          }
+      }
+  }
+% \cite: the tagging code runs the hook bibcite/before, with the key and the
+% number, when it typesets the number.  It opens a Reference element there
+% and hyperref's link, with its Link element, comes inside that; so the
+% name is noted here and put on the Link when it opens, as for \ref.  (If
+% the Link is open already, it takes the name at once.)
+\IfHookExistsTF { bibcite/before }
+  {
+    \AddToHookWithArguments { bibcite/before } [ TailorSwiftBot/linkname ]
+      {
+        \legacy_if:nT { xmlinknames }
+          {
+            \tl_gset:Ne \g__tsb_lk_name_tl { Citation \c_space_tl \text_purify:n {#2} }
+            \str_if_eq:eeT { \cs_if_exist_use:NF \tag_get:n { \use_none:n } { struct_tag } } { Link }
+              {
+                \__tsb_lk_put:nV { Link } \g__tsb_lk_name_tl
+                \tl_gclear:N \g__tsb_lk_name_tl
+              }
+          }
+      }
+    \AddToHookWithArguments { bibcite/after } [ TailorSwiftBot/linkname ]
+      { \tl_gclear:N \g__tsb_lk_name_tl }
+  }
+  { }
 \ExplSyntaxOff
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
