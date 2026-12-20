@@ -5,9 +5,10 @@
 #     if it has none;
 #   * turns the title, which Ximera writes hidden, into the page's <h1>,
 #     and puts it above the abstract;
-#   * on an activity page (.../main.html) moves the other headings up one
-#     level: tex4ht writes \section as <h3>, so with the title as <h1> the
-#     page would go from level 1 to level 3.
+#   * on an activity page (any page with no <h2>; the course page has
+#     them) moves the other headings up one level: tex4ht writes \section
+#     as <h3>, so with the title as <h1> the page would go from level 1 to
+#     level 3.
 # A page that already has an <h1> (a hand-written page) keeps its headings.
 BEGIN { $LANGUAGE = $ENV{PAGE_LANGUAGE} || 'en'; }
 
@@ -23,7 +24,7 @@ if (!/<h1[\s>]/ && /<div class="ximera-title" style="display:none">/) {
   # ... or, on a page built differently, where it stands
   or s{$hidden}{<div class="maketitle"><h1 class="titleHead ximera-title">$1</h1></div>}s;
 
-  if (/<h1[\s>]/ && $ARGV =~ m{(^|/)main\.html$} && !/<h2[\s>]/) {
+  if (/<h1[\s>]/ && !/<h2[\s>]/) {
     s{<(/?)h([3-6])(?=[\s>])}{"<$1h" . ($2 - 1)}ge;
   }
 }

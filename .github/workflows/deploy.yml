@@ -204,14 +204,15 @@ jobs:
         run: |
           v=${GITHUB_SHA::7}
           find dist \( -name '*.html' -o -name '*-a11y.js' \) -exec sed -i "s/\(-a11y\.js\)'/\1?v=$v'/g" {} +
-          grep -q "answer-a11y.js?v=$v'" dist/links/main.html
+          grep -rq --include='*.html' "answer-a11y.js?v=$v'" dist
           grep -q "math-a11y.js?v=$v'" dist/answer-a11y.js
 
       # A tagged, accessible PDF of every activity, made from the same .tex
       # file as its web page. LuaLaTeX compiles the activity with tagging
       # switched on and TailorSwiftBot_Dec_2026.sty loaded before the class;
       # nothing in the activity itself changes. The PDF is published next to
-      # the page, as <activity>/main.pdf, and the page gets a link to it.
+      # the page (src/first-steps/main.tex gives first-steps/main.pdf; the
+      # file may have any name), and the page gets a link to it.
       # This works on a copy of src/, so the web build's files are not
       # touched. An activity that does not compile is reported and skipped;
       # it never stops the website.
@@ -246,52 +247,63 @@ jobs:
           nomark='\AddToHook{env/multipleChoice/begin}{\let\checkmark\relax}\AddToHook{env/selectAll/begin}{\let\checkmark\relax}\AddToHook{env/multipleChoice@/begin}{\let\checkmark\relax}'
           extras="$lets$uses$blank$nomark"
           echo "component packages: $extras"
+          # An activity is a .tex file in a folder under src/ whose class is
+          # ximera; its name is free (main.tex, or any other).
           made=0
-          for f in "$work"/src/*/main.tex; do
-            dir=$(dirname "$f"); name=$(basename "$dir")
+          : > "$work/activities"
+          for f in "$work"/src/*/*.tex; do
+            [ -f "$f" ] || continue
+            grep -q '^[^%]*\\documentclass.*{ximera}' "$f" || continue
+            dir=$(dirname "$f"); folder=$(basename "$dir"); name=$(basename "$f" .tex)
             # A missing TeX Live package is installed, and the activity
             # compiled again (up to 3 times).
             for attempt in 1 2 3 4; do
               ( cd "$dir"
                 for pass in 1 2; do
-                  lualatex -interaction=nonstopmode -shell-escape -jobname=main-tagged "$meta\\RequirePackage{TailorSwiftBot_Dec_2026}\\AddToHook{class/ximera/after}{$extras}\\input{main.tex}" > main-tagged.txt 2>&1 || true
+                  lualatex -interaction=nonstopmode -shell-escape -jobname="$name-tagged" "$meta\\RequirePackage{TailorSwiftBot_Dec_2026}\\AddToHook{class/ximera/after}{$extras}\\input{$name.tex}" > "$name-tagged.txt" 2>&1 || true
                 done )
               [ "$attempt" = 4 ] && break
-              bash .github/install-missing.sh "$dir/main-tagged.log" || break
+              bash .github/install-missing.sh "$dir/$name-tagged.log" || break
             done
-            errors=$(grep -c '^!' "$dir/main-tagged.txt" || true)
-            if [ "$errors" = 0 ] && [ -s "$dir/main-tagged.pdf" ]; then
-              cp "$dir/main-tagged.pdf" "dist/$name/main.pdf"
+            errors=$(grep -c '^!' "$dir/$name-tagged.txt" || true)
+            if [ "$errors" = 0 ] && [ -s "$dir/$name-tagged.pdf" ]; then
+              mkdir -p "dist/$folder"
+              cp "$dir/$name-tagged.pdf" "dist/$folder/$name.pdf"
+              printf '%s\t%s\n' "$folder" "$name" >> "$work/activities"
               made=$((made+1))
-              echo "tagged PDF made: $name"
-              grep -E 'Warning' "$dir/main-tagged.txt" | sort | uniq -c | sort -rn | head -5 | cut -c1-150
+              echo "tagged PDF made: $folder/$name"
+              grep -E 'Warning' "$dir/$name-tagged.txt" | sort | uniq -c | sort -rn | head -5 | cut -c1-150
             else
-              echo "::warning::No tagged PDF for $name: $errors LaTeX error(s)"
-              grep -A4 '^!' "$dir/main-tagged.txt" | grep -v '^--$' | head -28 | cut -c1-150
+              echo "::warning::No tagged PDF for $folder/$name: $errors LaTeX error(s)"
+              grep -A4 '^!' "$dir/$name-tagged.txt" | grep -v '^--$' | head -28 | cut -c1-150
             fi
           done
           echo "tagged PDFs made: $made"
           # A link from each page to its PDF: the page itself, and its copy
           # inside the course folder.
-          for pdf in dist/*/main.pdf; do
-            [ -f "$pdf" ] || continue
-            name=$(basename "$(dirname "$pdf")")
-            for page in "dist/$name/main.html" dist/*/"$name"/main.html; do
+          while IFS="$(printf '\t')" read -r folder name; do
+            for page in "dist/$folder/$name.html" dist/*/"$folder/$name.html"; do
               [ -f "$page" ] || continue
               case "$page" in
-                "dist/$name/main.html") href="main.pdf" ;;
-                *) href="../../$name/main.pdf" ;;
+                "dist/$folder/$name.html") href="$name.pdf" ;;
+                *) href="../../$folder/$name.pdf" ;;
               esac
               sed -i "s|\\(<main class=\"ximera-content\"[^>]*>\\)|\\1<p class=\"tagged-pdf-link\"><a href=\"$href\">This page as a tagged PDF</a></p>|" "$page"
             done
-          done
+          done < "$work/activities"
 
       # The build has no start page. Send visitors of the site's address to
-      # the course page.
+      # the course page, whatever the course file is called.
       - name: Add start page
         run: |
           if [ ! -f dist/index.html ]; then
-            printf '%s\n' '<!DOCTYPE html>' '<html lang="en"><head><meta charset="utf-8">' '<title>Ximera Sandbox</title>' '<meta http-equiv="refresh" content="0; url=sandbox.html">' '</head><body><p><a href="sandbox.html">Ximera Sandbox</a></p></body></html>' > dist/index.html
+            course=$(ls dist/*.manifest.json 2>/dev/null | head -1)
+            if [ -n "$course" ]; then
+              course=$(basename "$course" .manifest.json)
+              title=$(sed -n 's:.*<title>\(.*\)</title>.*:\1:p' "dist/$course.html" | head -1)
+              printf '%s\n' '<!DOCTYPE html>' '<html lang="en"><head><meta charset="utf-8">' "<title>${title:-$course}</title>" "<meta http-equiv=\"refresh\" content=\"0; url=$course.html\">" "</head><body><p><a href=\"$course.html\">${title:-$course}</a></p></body></html>" > dist/index.html
+              echo "start page goes to $course.html (${title:-$course})"
+            fi
           fi
 
       # Page structure for screen readers (.github/page-structure.pl):
@@ -308,12 +320,14 @@ jobs:
           PAGE_LANGUAGE: en
         run: |
           find dist -name '*.html' -exec perl -0777 -pi .github/page-structure.pl {} +
-          for page in dist/*/main.html dist/*/*/main.html; do
-            [ -f "$page" ] || continue
+          n=0
+          for page in $(find dist -mindepth 2 -name '*.html'); do
+            grep -q 'content="TeX4ht' "$page" || continue
             grep -q '<html lang="' "$page" || { echo "::error::no language on $page"; exit 1; }
             [ "$(grep -o '<h1[ >]' "$page" | wc -l)" -eq 1 ] || { echo "::error::$page does not have exactly one h1"; exit 1; }
+            n=$((n+1))
           done
-          echo "pages with a language and one h1: $(grep -l '<h1[ >]' dist/*/main.html dist/*/*/main.html | wc -l)"
+          echo "pages with a language and one h1: $n"
 
       - name: Sanity check
         run: |
