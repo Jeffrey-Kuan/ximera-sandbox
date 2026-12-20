@@ -16,5 +16,11 @@
 %% the web page and in the tagged PDF.
 \usepackage{tabularray}
 
+%% \arXmaketitle is the article-style title block of TailorSwiftBot, which
+%% is loaded only when the tagged PDF is made. On the web page, where that
+%% package is not loaded, it is Ximera's own \maketitle. With this line an
+%% activity can write \arXmaketitle in place of \maketitle.
+\providecommand{\arXmaketitle}{\maketitle}
+
 \newcommand{\RR}{\mathbb{R}}
 \newcommand{\dfn}{\textit}
