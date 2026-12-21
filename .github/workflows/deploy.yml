@@ -259,7 +259,8 @@ jobs:
             # compiled again (up to 3 times).
             for attempt in 1 2 3 4; do
               ( cd "$dir"
-                for pass in 1 2; do
+                # three passes, so that a table of contents has the right pages
+                for pass in 1 2 3; do
                   lualatex -interaction=nonstopmode -shell-escape -jobname="$name-tagged" "$meta\\RequirePackage{TailorSwiftBot_Dec_2026}\\AddToHook{class/ximera/after}{$extras}\\input{$name.tex}" > "$name-tagged.txt" 2>&1 || true
                 done )
               [ "$attempt" = 4 ] && break
