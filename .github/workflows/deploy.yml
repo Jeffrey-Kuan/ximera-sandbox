@@ -289,7 +289,16 @@ jobs:
                 "dist/$folder/$name.html") href="$name.pdf" ;;
                 *) href="../../$folder/$name.pdf" ;;
               esac
-              sed -i "s|\\(<main class=\"ximera-content\"[^>]*>\\)|\\1<p class=\"tagged-pdf-link\"><a href=\"$href\">This page as a tagged PDF</a></p>|" "$page"
+              # In the course's copy the main area is a grid of the table of
+              # contents and the text, so the link goes at the start of the
+              # text column; put straight into the grid it would land in a
+              # row of its own below the text.
+              link="<p class=\"tagged-pdf-link\"><a href=\"$href\">This page as a tagged PDF</a></p>"
+              if grep -q '<div class="xourse-body">' "$page"; then
+                sed -i "s|\\(<div class=\"xourse-body\">\\)|\\1$link|" "$page"
+              else
+                sed -i "s|\\(<main class=\"ximera-content\"[^>]*>\\)|\\1$link|" "$page"
+              fi
             done
           done < "$work/activities"
 
